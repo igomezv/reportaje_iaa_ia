@@ -11,19 +11,19 @@ import matplotlib.pyplot as plt
 END = date.today().year
 START = END - 4
 REFEREED = True
-OUT = Path('iaa_ads_results')
-TOKEN = 'UlcXlCgZfYGZ2aDcPaDiro7539LAo3Bry5AerZdU'
+OUT = Path('iaa_ads_results_v2')
+TOKEN = os.environ.get('ADS_API_TOKEN')  # Or paste your token as a string here
 URL = 'https://api.adsabs.harvard.edu/v1/search/query'
 AFF = '(aff:"Instituto de Astrofísica de Andalucía" OR aff:"Instituto de Astrofisica de Andalucia" OR aff:"Institute of Astrophysics of Andalusia" OR aff:"IAA-CSIC")'
 # ADS search phrases; broad terms require manual screening.
-TERMS = ['machine learning', 'deep learning', 'artificial intelligence', 'neural network', 'neural networks', 'clustering', 'symbolic regression', 'random forest', 'random forests', 'support vector machine', 'Gaussian process', 'Gaussian processes', 'gradient boosting', 'XGBoost', 'autoencoder', 'autoencoders', 'transformer', 'transformers', 'diffusion model', 'generative adversarial network', 'reinforcement learning', 'unsupervised learning', 'supervised learning', 'anomaly detection', 'DBSCAN', 'HDBSCAN', 'k-means', 'self-organizing map', 'convolutional neural network', 'principal component analysis']
+TERMS = ['machine learning', 'deep learning', 'artificial intelligence', 'neural network', 'neural networks', 'clustering algorithm', 'cluster analysis', 'hierarchical clustering', 'spectral clustering', 'density-based clustering', 'unsupervised clustering', 'symbolic regression', 'random forest', 'random forests', 'support vector machine', 'Gaussian process', 'Gaussian processes', 'gradient boosting', 'XGBoost', 'autoencoder', 'autoencoders', 'transformer architecture', 'vision transformer', 'transformer model', 'diffusion model', 'generative adversarial network', 'reinforcement learning', 'unsupervised learning', 'supervised learning', 'anomaly detection', 'DBSCAN', 'HDBSCAN', 'k-means', 'self-organizing map', 'convolutional neural network', 'principal component analysis', 'decision tree', 'multilayer perceptron', 'PySR', 'symbolicregression']
 AREAS = {
- 'Asteroseismology': r'asteroseism\w*|helioseism\w*|stellar oscillation\w*|pulsating star\w*',
+ 'Asteroseismology': r'asteroseism\w*|stellar oscillation\w*|pulsating star\w*',
  'Exoplanets': r'exoplanet\w*|extrasolar planet\w*|planetary transit\w*|planet detection|hot jupiter\w*',
- 'Stellar astrophysics': r'stellar|\bstars?\b|white dwarf\w*|brown dwarf\w*|supernova\w*',
+ 'Stellar astrophysics': r'stellar (?:activity|oscillation|evolution|spectr|parameter|rotation|variability|atmosphere|binary|mass)\w*|\bstars?\b|white dwarf\w*|brown dwarf\w*|supernova\w*',
  'Galaxies and AGN': r'galax\w*|\bagn\b|quasar\w*|active galactic nuclei',
  'Cosmology': r'cosmolog\w*|dark energy|dark matter|cosmic microwave background|large.scale structure',
- 'Solar physics': r'\bsolar\b|\bsun\b|sunspot\w*',
+ 'Solar physics': r'helioseism\w*|solar (?:activity|physics|corona|wind|flare|magnetic|photosphere|oscillation)\w*|\bsun\b|sunspot\w*',
  'Solar system': r'asteroid\w*|comet\w*|solar system|trans.neptunian|planetary atmosphere\w*|meteor\w*',
  'Interstellar medium': r'interstellar|molecular cloud\w*|\bism\b|dust emission',
  'High-energy astrophysics': r'gamma.ray|x.ray|black hole\w*|neutron star\w*|gravitational wave\w*',
@@ -31,8 +31,8 @@ AREAS = {
 }
 METHODS = {
  'Random forest': r'random forests?',
- 'Symbolic regression': r'symbolic\s*regression|\bpysr\b',
- 'Clustering (unspecified)': r'\bclustering\b',
+ 'Symbolic regression': r'symbolic[\s-]*regression|\bpysr\b',
+ 'Clustering (unspecified)': r'clustering algorithms?|cluster analysis|hierarchical clustering|spectral clustering|density.based clustering|unsupervised clustering',
  'K-means': r'\bk[ -]?means\b',
  'DBSCAN / HDBSCAN': r'\bh?dbscan\b',
  'Gaussian processes': r'gaussian processes|gaussian process\b',
@@ -40,7 +40,7 @@ METHODS = {
  'Gradient boosting': r'gradient boost\w*|xgboost|lightgbm|catboost',
  'CNN': r'convolutional neural networks?|\bcnns?\b',
  'RNN / LSTM / GRU': r'recurrent neural networks?|\brnns?\b|\blstm\b|\bgru\b',
- 'Transformers': r'\btransformers?\b|attention mechanism',
+ 'Transformers': r'transformer (?:models?|architectures?|networks?|encoders?|decoders?)|vision transformers?|attention mechanism',
  'Autoencoders': r'auto[ -]?encoders?|\bvaes?\b',
  'GAN': r'generative adversarial networks?|\bgans?\b',
  'Diffusion models': r'diffusion models?|denoising diffusion',
@@ -81,6 +81,17 @@ def join(value):
 def classify(text, patterns):
     return [name for name, pattern in patterns.items() if re.search(pattern,text,re.I)]
 
+# Optional: include traditional statistical techniques as standalone evidence.
+INCLUDE_STATISTICAL = False
+GENERAL = r'machine[ -]learning|deep[ -]learning|artificial intelligence|(?:un|semi[ -]?)?supervised learning|foundation models?|anomaly detection'
+
+def primary_area(title, abstract, keywords):
+    # Title and keywords carry more weight than incidental abstract mentions.
+    scores = {name: 5*len(re.findall(p,title,re.I)) + 3*len(re.findall(p,keywords,re.I)) + min(3,len(re.findall(p,abstract,re.I))) for name,p in AREAS.items()}
+    # Prefer specific subfields over generic stellar terms on a tie.
+    best = max(scores, key=scores.get)
+    return best if scores[best] else 'Unclassified'
+
 def main():
     OUT.mkdir(exist_ok=True)
     docs = query_ads()
@@ -89,12 +100,15 @@ def main():
         title, abstract, keywords = [join(d.get(k)) for k in ('title','abstract','keyword')]
         text = ' '.join([title, abstract, keywords])
         areas = classify(text, AREAS)
+        primary = primary_area(title, abstract, keywords)
         methods = classify(text, METHODS)
         if any(x in methods for x in ['K-means','DBSCAN / HDBSCAN']):
             if 'Clustering (unspecified)' in methods: methods.remove('Clustering (unspecified)')
         if any(x in methods for x in ['CNN','RNN / LSTM / GRU','Transformers','Autoencoders','GAN','Diffusion models','MLP / dense networks']):
             if 'Neural networks (unspecified)' in methods: methods.remove('Neural networks (unspecified)')
-        rows.append(dict(bibcode=d['bibcode'], year=int(d['year']), title=title, abstract=abstract, keywords=keywords, authors=join(d.get('author')), affiliations=join(d.get('aff')), areas='; '.join(areas or ['Unclassified']), methods='; '.join(methods or ['Unspecified']), ads_url='https://ui.adsabs.harvard.edu/abs/'+d['bibcode']+'/abstract', include=1))
+        strong = set(methods) - {'Gaussian processes', 'PCA'}
+        eligible = bool(strong or re.search(GENERAL,text,re.I) or (INCLUDE_STATISTICAL and methods))
+        rows.append(dict(bibcode=d['bibcode'], year=int(d['year']), title=title, abstract=abstract, keywords=keywords, authors=join(d.get('author')), affiliations=join(d.get('aff')), primary_area=primary, areas='; '.join(areas or ['Unclassified']), methods='; '.join(methods or ['Unspecified']), ads_url='https://ui.adsabs.harvard.edu/abs/'+d['bibcode']+'/abstract', include=int(eligible), screening_reason='ML terminology detected' if eligible else 'No explicit ML evidence or statistical methods only'))
     if not rows:
         print('No results. Check affiliation query and filters.'); return
     df = pd.DataFrame(rows)
@@ -102,25 +116,46 @@ def main():
     plot_results(df)
 
 def plot_results(df):
-    df = df[df['include']==1]
+    df = df[pd.to_numeric(df['include'], errors='coerce').eq(1)].copy()
+    if 'primary_area' not in df:
+        raise ValueError('Use a v2 CSV with primary_area, or rerun the ADS search.')
     yearly = df.groupby('year').size().reindex(range(START,END+1),fill_value=0)
-    def counts(column, exclude):
-        c = Counter(label.strip() for value in df[column].fillna('') for label in set(value.split(';')) if label.strip() and label.strip() not in exclude)
-        return pd.Series(dict(c.most_common()),dtype=int)
-    areas = counts('areas', {'Unclassified'})
-    methods = counts('methods', {'Unspecified'})
-    for data,name,title,horizontal in [(yearly,'01_publications','IAA-CSIC: AI/ML publications by year',False),(areas.head(5),'02_areas','Five most frequent research areas',True),(methods,'03_algorithms','Methods mentioned in publications',True)]:
-        data.to_csv(OUT/f'{name}.csv',header=['publications'])
-        fig,ax = plt.subplots(figsize=(9,max(4,0.38*len(data)+1.5) if horizontal else 5))
-        if horizontal:
-            bars=ax.barh(data.index[::-1],data.values[::-1]); ax.set_xlabel('Publications')
-        else:
-            bars=ax.bar(data.index.astype(str),data.values); ax.set_ylabel('Publications')
-        ax.bar_label(bars,padding=3); ax.margins(x=0.15,y=0.15)
-        ax.set_title(title); fig.tight_layout()
+    areas = df['primary_area'].fillna('Unclassified').replace('', 'Unclassified').value_counts()
+    known = areas.drop('Unclassified', errors='ignore')
+    top = known.head(5).copy()
+    if known.iloc[5:].sum(): top.loc['Other'] = known.iloc[5:].sum()
+    if areas.get('Unclassified',0): top.loc['Unclassified'] = areas['Unclassified']
+    counts = Counter()
+    for value in df['methods'].fillna('Unspecified'):
+        labels = {x.strip() for x in str(value).split(';') if x.strip()}
+        if len(labels)>1: labels.discard('Unspecified')
+        counts.update(labels or {'Unspecified'})
+    methods = pd.Series(dict(counts.most_common()),dtype=int)
+    def save(fig,name):
+        fig.tight_layout()
         for ext in ['png','pdf']: fig.savefig(OUT/f'{name}.{ext}',dpi=300,bbox_inches='tight')
         plt.close(fig)
-    print(f'{len(df)} publications included. Output: {OUT.resolve()}')
+    yearly.to_csv(OUT/'01_publications.csv',header=['publications'])
+    fig,ax=plt.subplots(figsize=(9,5))
+    bars=ax.bar(yearly.index.astype(str),yearly.values)
+    ax.bar_label(bars,padding=3); ax.margins(y=.15)
+    ax.set_ylabel('Publications'); ax.set_title('IAA-CSIC: candidate AI/ML publications by year')
+    save(fig,'01_publications')
+    def pie(data,name,title,denominator):
+        total=int(data.sum())
+        percentages=data/total*100 if total else data.astype(float)
+        pd.DataFrame({'count':data,'percentage':percentages}).to_csv(OUT/f'{name}.csv')
+        fig,ax=plt.subplots(figsize=(10,6))
+        if total:
+            wedges,_=ax.pie(data.values,startangle=90,counterclock=False,wedgeprops={'edgecolor':'white','linewidth':1})
+            labels=[f'{k}: {v:.1f}% (n={data[k]})' for k,v in percentages.items()]
+            ax.legend(wedges,labels,loc='center left',bbox_to_anchor=(1,.5),frameon=False,fontsize=9)
+        else: ax.text(.5,.5,'No included publications',ha='center',transform=ax.transAxes)
+        ax.set_title(f'{title}\n{denominator}: {total}')
+        save(fig,name)
+    pie(top,'02_areas','Primary research areas','Publications')
+    pie(methods,'03_algorithms','Methods mentioned in publications','Method assignments (including unspecified)')
+    print(f'{len(df)} publications included; {int(methods.sum())} method assignments. Output: {OUT.resolve()}')
 
 if __name__ == '__main__':
     import argparse
