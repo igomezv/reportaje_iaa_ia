@@ -11,7 +11,7 @@ import matplotlib.pyplot as plt
 END = date.today().year
 START = END - 4
 REFEREED = True
-OUT = Path('iaa_ads_results_v2')
+OUT = Path('iaa_ads_results_v3')
 TOKEN = os.environ.get('ADS_API_TOKEN')  # Or paste your token as a string here
 URL = 'https://api.adsabs.harvard.edu/v1/search/query'
 AFF = '(aff:"Instituto de Astrofísica de Andalucía" OR aff:"Instituto de Astrofisica de Andalucia" OR aff:"Institute of Astrophysics of Andalusia" OR aff:"IAA-CSIC")'
@@ -54,26 +54,39 @@ METHODS = {
 
 def query_ads():
     if not TOKEN:
-        raise SystemExit('Set ADS_API_TOKEN before running.')
-    terms = ' OR '.join(f'title:"{t}" OR abs:"{t}" OR keyword:"{t}"' for t in TERMS)
-    query = f'{AFF} AND year:{START}-{END} AND database:astronomy AND ({terms})'
+        raise SystemExit('Set ADS_API_TOKEN or paste your token into TOKEN.')
+    OUT.mkdir(exist_ok=True)
+    base = f'{AFF} AND year:{START}-{END} AND database:astronomy'
     if REFEREED:
-        query += ' AND property:refereed'
-    print(query)
-    docs = []
+        base += ' AND property:refereed'
+    batch_size = 5
+    queries = []
+    unique = {}
     with requests.Session() as session:
         session.headers['Authorization'] = f'Bearer {TOKEN}'
-        while True:
-            response = session.get(URL, params={'q':query, 'fl':'bibcode,title,abstract,keyword,year,author,aff,doi', 'rows':200, 'start':len(docs), 'sort':'bibcode asc'}, timeout=90)
-            response.raise_for_status()
-            result = response.json()['response']
-            batch = result['docs']
-            docs.extend(batch)
-            print(f'{len(docs)} / {result["numFound"]}')
-            if not batch or len(docs) >= result['numFound']:
-                break
-    (OUT / 'query.txt').write_text(query, encoding='utf-8')
-    return docs
+        for i in range(0, len(TERMS), batch_size):
+            terms = ' OR '.join(f'title:"{t}" OR abs:"{t}" OR keyword:"{t}"' for t in TERMS[i:i+batch_size])
+            query = f'{base} AND ({terms})'
+            queries.append(query)
+            start = 0
+            while True:
+                response = session.get(URL, params={'q': query, 'fl': 'bibcode,title,abstract,keyword,year,author,aff,doi', 'rows': 200, 'start': start, 'sort': 'bibcode asc'}, timeout=90)
+                if not response.ok:
+                    print(f'ADS HTTP {response.status_code}: {response.text}')
+                    print(f'Failed query: {query}')
+                    response.raise_for_status()
+                result = response.json()['response']
+                batch = result['docs']
+                for doc in batch:
+                    unique[doc['bibcode']] = doc
+                start += len(batch)
+                print(f'Batch {i//batch_size+1}: {start}/{result["numFound"]}; unique total: {len(unique)}')
+                if start >= result['numFound']:
+                    break
+                if not batch:
+                    raise RuntimeError('ADS returned an empty page before all results were retrieved.')
+    (OUT / 'query.txt').write_text('\n\n'.join(queries), encoding='utf-8')
+    return list(unique.values())
 
 def join(value):
     return ' '.join(map(str,value)) if isinstance(value,list) else str(value or '')
