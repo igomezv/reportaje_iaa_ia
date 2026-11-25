@@ -12,7 +12,10 @@ END = date.today().year
 START = END - 4
 REFEREED = True
 OUT = Path('iaa_ads_results_v3')
-TOKEN = os.environ.get('ADS_API_TOKEN')  # Or paste your token as a string here
+TOKEN_FILE = Path('token.txt')
+TOKEN = os.environ.get('ADS_API_TOKEN')
+if not TOKEN and TOKEN_FILE.exists():
+    TOKEN = TOKEN_FILE.read_text(encoding='utf-8').strip() or None
 URL = 'https://api.adsabs.harvard.edu/v1/search/query'
 AFF = '(aff:"Instituto de Astrofísica de Andalucía" OR aff:"Instituto de Astrofisica de Andalucia" OR aff:"Institute of Astrophysics of Andalusia" OR aff:"IAA-CSIC")'
 # ADS search phrases; broad terms require manual screening.
@@ -50,6 +53,45 @@ METHODS = {
  'Self-organizing maps': r'self.organizing maps?',
  'Reinforcement learning': r'reinforcement learning',
  'Decision trees': r'decision trees?',
+}
+
+AREA_LABELS = {
+    'Asteroseismology': 'Asterosismología',
+    'Exoplanets': 'Exoplanetas',
+    'Stellar astrophysics': 'Astrofísica estelar',
+    'Galaxies and AGN': 'Galaxias y AGN',
+    'Cosmology': 'Cosmología',
+    'Solar physics': 'Física solar',
+    'Solar system': 'Sistema solar',
+    'Interstellar medium': 'Medio interestelar',
+    'High-energy astrophysics': 'Astrofísica de altas energías',
+    'Instrumentation and surveys': 'Instrumentación y sondeos',
+    'Other': 'Otros',
+    'Unclassified': 'Sin clasificar',
+}
+
+METHOD_LABELS = {
+    'Random forest': 'Bosques aleatorios',
+    'Symbolic regression': 'Regresión simbólica',
+    'Clustering (unspecified)': 'Agrupamiento',
+    'K-means': 'K-means',
+    'DBSCAN / HDBSCAN': 'DBSCAN / HDBSCAN',
+    'Gaussian processes': 'Procesos gaussianos',
+    'Support vector machines': 'Máquinas de vectores soporte',
+    'Gradient boosting': 'Gradient boosting',
+    'CNN': 'CNN',
+    'RNN / LSTM / GRU': 'RNN / LSTM / GRU',
+    'Transformers': 'Transformers',
+    'Autoencoders': 'Autoencoders',
+    'GAN': 'GAN',
+    'Diffusion models': 'Modelos de difusión',
+    'MLP / dense networks': 'MLP / redes densas',
+    'Neural networks (unspecified)': 'Redes neuronales',
+    'PCA': 'PCA',
+    'Self-organizing maps': 'Mapas autoorganizados',
+    'Reinforcement learning': 'Aprendizaje por refuerzo',
+    'Decision trees': 'Árboles de decisión',
+    'Unspecified': 'Sin especificar',
 }
 
 def query_ads():
@@ -152,22 +194,22 @@ def plot_results(df):
     fig,ax=plt.subplots(figsize=(9,5))
     bars=ax.bar(yearly.index.astype(str),yearly.values)
     ax.bar_label(bars,padding=3); ax.margins(y=.15)
-    ax.set_ylabel('Publications'); ax.set_title('IAA-CSIC: candidate AI/ML publications by year')
+    ax.set_ylabel('Publicaciones'); ax.set_title('IAA-CSIC: publicaciones candidatas de IA/ML por año')
     save(fig,'01_publications')
-    def pie(data,name,title,denominator):
+    def pie(data,name,title,denominator,label_map):
         total=int(data.sum())
         percentages=data/total*100 if total else data.astype(float)
         pd.DataFrame({'count':data,'percentage':percentages}).to_csv(OUT/f'{name}.csv')
         fig,ax=plt.subplots(figsize=(10,6))
         if total:
             wedges,_=ax.pie(data.values,startangle=90,counterclock=False,wedgeprops={'edgecolor':'white','linewidth':1})
-            labels=[f'{k}: {v:.1f}% (n={data[k]})' for k,v in percentages.items()]
+            labels=[f'{label_map.get(k,k)}: {v:.1f}%' for k,v in percentages.items()]
             ax.legend(wedges,labels,loc='center left',bbox_to_anchor=(1,.5),frameon=False,fontsize=9)
-        else: ax.text(.5,.5,'No included publications',ha='center',transform=ax.transAxes)
+        else: ax.text(.5,.5,'Sin publicaciones incluidas',ha='center',transform=ax.transAxes)
         ax.set_title(f'{title}\n{denominator}: {total}')
         save(fig,name)
-    pie(top,'02_areas','Primary research areas','Publications')
-    pie(methods,'03_algorithms','Methods mentioned in publications','Method assignments (including unspecified)')
+    pie(top,'02_areas','Áreas de investigación principales','Publicaciones',AREA_LABELS)
+    pie(methods,'03_algorithms','Métodos mencionados en las publicaciones','Asignaciones de método (incluidas las no especificadas)',METHOD_LABELS)
     print(f'{len(df)} publications included; {int(methods.sum())} method assignments. Output: {OUT.resolve()}')
 
 if __name__ == '__main__':
