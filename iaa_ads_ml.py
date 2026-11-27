@@ -18,6 +18,8 @@ if not TOKEN and TOKEN_FILE.exists():
     TOKEN = TOKEN_FILE.read_text(encoding='utf-8').strip() or None
 URL = 'https://api.adsabs.harvard.edu/v1/search/query'
 AFF = '(aff:"Instituto de Astrofísica de Andalucía" OR aff:"Instituto de Astrofisica de Andalucia" OR aff:"Institute of Astrophysics of Andalusia" OR aff:"IAA-CSIC")'
+REVIEW_EXCLUDE = (' AND doctype:article -bibstem:RPPh -bibstem:RvMP -bibstem:ARAA -bibstem:AREPS -bibstem:"A&ARv"'
+                  ' -bibstem:PhR -bibstem:LRR -bibstem:NewAR -title:review -title:"review article"')
 # ADS search phrases; broad terms require manual screening.
 TERMS = ['machine learning', 'deep learning', 'artificial intelligence', 'neural network', 'neural networks', 'clustering algorithm', 'cluster analysis', 'hierarchical clustering', 'spectral clustering', 'density-based clustering', 'unsupervised clustering', 'symbolic regression', 'random forest', 'random forests', 'support vector machine', 'Gaussian process', 'Gaussian processes', 'gradient boosting', 'XGBoost', 'autoencoder', 'autoencoders', 'transformer architecture', 'vision transformer', 'transformer model', 'diffusion model', 'generative adversarial network', 'reinforcement learning', 'unsupervised learning', 'supervised learning', 'anomaly detection', 'DBSCAN', 'HDBSCAN', 'k-means', 'self-organizing map', 'convolutional neural network', 'principal component analysis', 'decision tree', 'multilayer perceptron', 'PySR', 'symbolicregression']
 AREAS = {
@@ -68,6 +70,7 @@ AREA_LABELS = {
     'Instrumentation and surveys': 'Instrumentación y sondeos',
     'Other': 'Otros',
     'Unclassified': 'Sin clasificar',
+    'Other / Unclassified': 'Otros',
 }
 
 METHOD_LABELS = {
@@ -91,14 +94,25 @@ METHOD_LABELS = {
     'Self-organizing maps': 'Mapas autoorganizados',
     'Reinforcement learning': 'Aprendizaje por refuerzo',
     'Decision trees': 'Árboles de decisión',
+    'Generative models': 'Modelos generativos',
     'Unspecified': 'Sin especificar',
+}
+
+METHOD_MERGE = {
+    'MLP / dense networks': 'Neural networks (unspecified)',
+    'CNN': 'Neural networks (unspecified)',
+    'RNN / LSTM / GRU': 'Neural networks (unspecified)',
+    'DBSCAN / HDBSCAN': 'Clustering (unspecified)',
+    'K-means': 'Clustering (unspecified)',
+    'GAN': 'Generative models',
+    'Diffusion models': 'Generative models',
 }
 
 def query_ads():
     if not TOKEN:
         raise SystemExit('Set ADS_API_TOKEN or paste your token into TOKEN.')
     OUT.mkdir(exist_ok=True)
-    base = f'{AFF} AND year:{START}-{END} AND database:astronomy'
+    base = f'{AFF} AND year:{START}-{END} AND database:astronomy{REVIEW_EXCLUDE}'
     if REFEREED:
         base += ' AND property:refereed'
     batch_size = 5
@@ -139,6 +153,19 @@ def classify(text, patterns):
 # Optional: include traditional statistical techniques as standalone evidence.
 INCLUDE_STATISTICAL = False
 GENERAL = r'machine[ -]learning|deep[ -]learning|artificial intelligence|(?:un|semi[ -]?)?supervised learning|foundation models?|anomaly detection'
+ML_PATTERN = re.compile('|'.join([re.escape(t) for t in TERMS] + list(METHODS.values()) + [GENERAL]), re.I)
+METHODS_HEADING = re.compile(r'(?:<BR\s*/?>\s*)?Methods\s*:', re.I)
+METHODS_END = re.compile(r'<BR\s*/?>\s*(?:Results|Conclusions|Aims)\s*:', re.I)
+
+def core_ml_evidence(title, abstract):
+    if ML_PATTERN.search(str(title or '')):
+        return True
+    abstract = str(abstract or '')
+    match = METHODS_HEADING.search(abstract)
+    if not match:
+        return False
+    section = METHODS_END.split(abstract[match.end():], maxsplit=1)[0]
+    return bool(ML_PATTERN.search(section))
 
 def primary_area(title, abstract, keywords):
     # Title and keywords carry more weight than incidental abstract mentions.
@@ -162,8 +189,9 @@ def main():
         if any(x in methods for x in ['CNN','RNN / LSTM / GRU','Transformers','Autoencoders','GAN','Diffusion models','MLP / dense networks']):
             if 'Neural networks (unspecified)' in methods: methods.remove('Neural networks (unspecified)')
         strong = set(methods) - {'Gaussian processes', 'PCA'}
-        eligible = bool(strong or re.search(GENERAL,text,re.I) or (INCLUDE_STATISTICAL and methods))
-        rows.append(dict(bibcode=d['bibcode'], year=int(d['year']), title=title, abstract=abstract, keywords=keywords, authors=join(d.get('author')), affiliations=join(d.get('aff')), primary_area=primary, areas='; '.join(areas or ['Unclassified']), methods='; '.join(methods or ['Unspecified']), ads_url='https://ui.adsabs.harvard.edu/abs/'+d['bibcode']+'/abstract', include=int(eligible), screening_reason='ML terminology detected' if eligible else 'No explicit ML evidence or statistical methods only'))
+        core = core_ml_evidence(title, abstract)
+        eligible = bool(core and (strong or re.search(GENERAL,text,re.I) or (INCLUDE_STATISTICAL and methods)))
+        rows.append(dict(bibcode=d['bibcode'], year=int(d['year']), title=title, abstract=abstract, keywords=keywords, authors=join(d.get('author')), affiliations=join(d.get('aff')), primary_area=primary, areas='; '.join(areas or ['Unclassified']), methods='; '.join(methods or ['Unspecified']), ads_url='https://ui.adsabs.harvard.edu/abs/'+d['bibcode']+'/abstract', core_ml=int(core), include=int(eligible), screening_reason='Core ML evidence in title or Methods section' if eligible else 'ML not core to title or Methods section'))
     if not rows:
         print('No results. Check affiliation query and filters.'); return
     df = pd.DataFrame(rows)
@@ -178,38 +206,52 @@ def plot_results(df):
     areas = df['primary_area'].fillna('Unclassified').replace('', 'Unclassified').value_counts()
     known = areas.drop('Unclassified', errors='ignore')
     top = known.head(5).copy()
-    if known.iloc[5:].sum(): top.loc['Other'] = known.iloc[5:].sum()
-    if areas.get('Unclassified',0): top.loc['Unclassified'] = areas['Unclassified']
+    other = known.iloc[5:].sum() + areas.get('Unclassified',0)
+    if other: top.loc['Other / Unclassified'] = other
     counts = Counter()
     for value in df['methods'].fillna('Unspecified'):
         labels = {x.strip() for x in str(value).split(';') if x.strip()}
         if len(labels)>1: labels.discard('Unspecified')
+        labels = {METHOD_MERGE.get(x,x) for x in labels}
         counts.update(labels or {'Unspecified'})
     methods = pd.Series(dict(counts.most_common()),dtype=int)
     def save(fig,name):
         fig.tight_layout()
         for ext in ['png','pdf']: fig.savefig(OUT/f'{name}.{ext}',dpi=300,bbox_inches='tight')
-        plt.close(fig)
+        return fig
     yearly.to_csv(OUT/'01_publications.csv',header=['publications'])
-    fig,ax=plt.subplots(figsize=(9,5))
-    bars=ax.bar(yearly.index.astype(str),yearly.values)
-    ax.bar_label(bars,padding=3); ax.margins(y=.15)
-    ax.set_ylabel('Publicaciones'); ax.set_title('IAA-CSIC: publicaciones candidatas de IA/ML por año')
-    save(fig,'01_publications')
-    def pie(data,name,title,denominator,label_map):
+    for data,name in ((top,'02_areas'),(methods,'03_algorithms')):
         total=int(data.sum())
         percentages=data/total*100 if total else data.astype(float)
         pd.DataFrame({'count':data,'percentage':percentages}).to_csv(OUT/f'{name}.csv')
-        fig,ax=plt.subplots(figsize=(10,6))
+    def draw_yearly(ax,show_title=True,labelsize=25):
+        bars=ax.bar(yearly.index.astype(str),yearly.values)
+        ax.bar_label(bars,padding=2,fontsize=labelsize); ax.margins(y=.10)
+        ax.set_ylabel('Publicaciones',fontsize=labelsize); ax.tick_params(labelsize=labelsize)
+        if show_title: ax.set_title('IAA-CSIC: publicaciones candidatas de IA/ML por año')
+    def draw_pie(ax,data,title,denominator,label_map,show_title=True,fontsize=21):
+        total=int(data.sum())
+        percentages=data/total*100 if total else data.astype(float)
         if total:
             wedges,_=ax.pie(data.values,startangle=90,counterclock=False,wedgeprops={'edgecolor':'white','linewidth':1})
             labels=[f'{label_map.get(k,k)}: {v:.1f}%' for k,v in percentages.items()]
-            ax.legend(wedges,labels,loc='center left',bbox_to_anchor=(1,.5),frameon=False,fontsize=9)
+            ax.legend(wedges,labels,loc='center left',bbox_to_anchor=(.95,.4),frameon=False,fontsize=fontsize,borderaxespad=0.3/10,borderpad=0.3/5)
         else: ax.text(.5,.5,'Sin publicaciones incluidas',ha='center',transform=ax.transAxes)
-        ax.set_title(f'{title}\n{denominator}: {total}')
-        save(fig,name)
-    pie(top,'02_areas','Áreas de investigación principales','Publicaciones',AREA_LABELS)
-    pie(methods,'03_algorithms','Métodos mencionados en las publicaciones','Asignaciones de método (incluidas las no especificadas)',METHOD_LABELS)
+        if show_title: ax.set_title(f'{title}\n{denominator}: {total}')
+    fig,ax=plt.subplots(figsize=(9,5)); draw_yearly(ax); fig1=save(fig,'01_publications')
+    fig,ax=plt.subplots(figsize=(10,6)); draw_pie(ax,top,'Áreas de investigación principales','Publicaciones',AREA_LABELS); fig2=save(fig,'02_areas')
+    fig,ax=plt.subplots(figsize=(10,6)); draw_pie(ax,methods,'Métodos mencionados en las publicaciones','Asignaciones de método (incluidas las no especificadas)',METHOD_LABELS); fig3=save(fig,'03_algorithms')
+    combo=plt.figure(figsize=(40,8))
+    combo.suptitle('IA en el IAA-CSIC',fontsize=48,y=0.992)
+    outer=combo.add_gridspec(1,3,wspace=0)
+    draw_yearly(combo.add_subplot(outer[0]),show_title=False,labelsize=25)
+    for i,(data,label_map) in enumerate([(top,AREA_LABELS),(methods,METHOD_LABELS)],start=1):
+        inner=outer[i].subgridspec(1,2,width_ratios=[1,1.15],wspace=0)
+        draw_pie(combo.add_subplot(inner[0]),data,'','',label_map,show_title=False,fontsize=27 if i==1 else 25)
+    combo.tight_layout()
+    for ext in ['png','pdf']: combo.savefig(OUT/f'04_combined.{ext}',dpi=300,bbox_inches='tight')
+    for fig in (fig1,fig2,fig3): plt.close(fig)
+    plt.close(combo)
     print(f'{len(df)} publications included; {int(methods.sum())} method assignments. Output: {OUT.resolve()}')
 
 if __name__ == '__main__':

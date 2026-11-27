@@ -18,6 +18,14 @@ Para regenerar las figuras a partir de un CSV ya revisado, sin volver a consulta
 python iaa_ads_ml.py --reviewed-csv iaa_ads_results_v3/publications.csv
 ```
 
+El análisis general de astrofísica se ejecuta con:
+
+```bash
+python astro_ads_ml.py
+```
+
+y guarda sus resultados en `astro_results_v3/`. Usa los mismos criterios de búsqueda y cribado, salvo el filtro de afiliación.
+
 ## Criterios de búsqueda
 
 La consulta combina los siguientes filtros:
@@ -30,6 +38,7 @@ La consulta combina los siguientes filtros:
 - **Ventana temporal**: el año actual y los cuatro anteriores (5 años naturales). Se define como `START = END - 4`, con `END = date.today().year`.
 - **Base de datos**: `database:astronomy`.
 - **Arbitraje**: solo publicaciones arbitradas cuando `REFEREED = True` (`property:refereed`), que es el valor por defecto.
+- **Tipo de documento y exclusiones de revisiones**: se añade `doctype:article` y se excluyen las revistas de revisión habituales (`RPPh`, `RvMP`, `ARAA`, `AREPS`, `A&ARv`, `PhR`, `LRR`, `NewAR`) y los títulos que contienen `review` o `review article`. ADS no dispone de un indicador general de artículo de revisión, por lo que esta exclusión es conservadora.
 - **Términos de IA/ML**: se buscan en título, resumen y palabras clave (`title`, `abs`, `keyword`). Los términos se agrupan en lotes de 5 y se combinan con `OR` dentro de cada lote.
 
 Términos usados (definidos en `TERMS`):
@@ -59,7 +68,8 @@ Cada publicación se analiza con expresiones regulares sobre la unión de títul
    - Si se detecta `K-means` o `DBSCAN / HDBSCAN`, se elimina `Clustering (unspecified)`.
    - Si se detecta `CNN`, `RNN / LSTM / GRU`, `Transformers`, `Autoencoders`, `GAN`, `Diffusion models` o `MLP / dense networks`, se elimina `Neural networks (unspecified)`.
 3. **Evidencia fuerte**: se considera evidencia fuerte cualquier método detectado salvo `Gaussian processes` y `PCA`, que por sí solos no se consideran prueba suficiente de uso de IA/ML.
-4. **Publicación incluida** (`include = 1`) si se cumple alguna de estas condiciones:
+4. **Evidencia central de IA/ML** (`core_ml = 1`): IA/ML aparece en el título o en la sección `Methods:` de un resumen estructurado. Una mención aislada en el resto del resumen no basta, para evitar publicaciones donde IA/ML es solo una herramienta secundaria.
+5. **Publicación incluida** (`include = 1`) si además se cumple alguna de estas condiciones:
    - existe al menos un método de evidencia fuerte;
    - el texto contiene terminología general de IA/ML: `machine learning`, `deep learning`, `artificial intelligence`, `supervised/unsupervised/semi-supervised learning`, `foundation models` o `anomaly detection`;
    - `INCLUDE_STATISTICAL = True` y se detecta algún método (por defecto está desactivado).
@@ -122,7 +132,7 @@ En la figura de áreas se muestran las cinco áreas principales y una categoría
 
 En las figuras, algunas categorías se agrupan para facilitar la lectura (`METHOD_MERGE`):
 
-- `MLP / dense networks` y `CNN` se agrupan en **Redes neuronales**.
+- `MLP / dense networks`, `CNN` y `RNN / LSTM / GRU` se agrupan en **Redes neuronales**.
 - `DBSCAN / HDBSCAN` y `K-means` se agrupan en **Agrupamiento**.
 - `GAN` y `Diffusion models` se agrupan en **Modelos generativos**.
 - `Autoencoders` se mantiene como categoría independiente, ya que no se puede determinar si son variacionales o no.
@@ -134,11 +144,13 @@ Las publicaciones sin métodos detectados se muestran como **Sin especificar**.
 Todo se guarda en `iaa_ads_results_v3/`:
 
 - `query.txt`: consultas enviadas a ADS.
-- `publications.csv`: publicaciones con metadatos, áreas, métodos, `include`, `screening_reason` y URL de ADS.
+- `publications.csv`: publicaciones con metadatos, áreas, métodos, `core_ml`, `include`, `screening_reason` y URL de ADS.
 - `01_publications.csv`, `01_publications.png`, `01_publications.pdf`: publicaciones candidatas por año.
 - `02_areas.csv`, `02_areas.png`, `02_areas.pdf`: distribución por área principal.
 - `03_algorithms.csv`, `03_algorithms.png`, `03_algorithms.pdf`: distribución por métodos.
 - `04_combined.png`, `04_combined.pdf`: figura combinada con los tres paneles.
+
+El análisis general usa la misma estructura en `astro_results_v3/` y además genera `top5_citations.csv` con el ranking de las cinco publicaciones incluidas más citadas.
 
 Los porcentajes de las figuras se calculan sobre las publicaciones incluidas (`include = 1`). En los métodos, cada publicación puede contribuir a varias categorías, por lo que el total de asignaciones puede superar el número de publicaciones.
 
