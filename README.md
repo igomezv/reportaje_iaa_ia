@@ -1,8 +1,6 @@
-# IA_IAA_reportaje
-
-Exploración bibliométrica del uso de inteligencia artificial y aprendizaje automático (IA/ML) en publicaciones de astrofísica de los últimos cinco años, a partir de la API de [NASA ADS / SciX](https://ui.adsabs.harvard.edu/). Los scripts consultan publicaciones candidatas, aplican un cribado automático, las clasifican por área temática y por métodos de IA/ML, y generan tablas y figuras.
-
 Las referencias del reportaje se encuentran en [REFERENCIAS.md](REFERENCIAS.md).
+
+Se incluye una exploración bibliométrica del uso de inteligencia artificial y aprendizaje automático (IA/ML) en publicaciones de astrofísica de los últimos cinco años, a partir de la API de [NASA ADS / SciX](https://ui.adsabs.harvard.edu/). Los scripts consultan publicaciones candidatas, aplican un cribado automático, las clasifican por área temática y por métodos de IA/ML, y generan tablas y figuras.
 
 ## Scripts
 
