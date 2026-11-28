@@ -68,8 +68,8 @@ Cada publicación se analiza con expresiones regulares sobre la unión de títul
    - Si se detecta `K-means` o `DBSCAN / HDBSCAN`, se elimina `Clustering (unspecified)`.
    - Si se detecta `CNN`, `RNN / LSTM / GRU`, `Transformers`, `Autoencoders`, `GAN`, `Diffusion models` o `MLP / dense networks`, se elimina `Neural networks (unspecified)`.
 3. **Evidencia fuerte**: se considera evidencia fuerte cualquier método detectado salvo `Gaussian processes` y `PCA`, que por sí solos no se consideran prueba suficiente de uso de IA/ML.
-4. **Evidencia central de IA/ML** (`core_ml = 1`): IA/ML aparece en el título o en la sección `Methods:` de un resumen estructurado. Una mención aislada en el resto del resumen no basta, para evitar publicaciones donde IA/ML es solo una herramienta secundaria.
-5. **Publicación incluida** (`include = 1`) si además se cumple alguna de estas condiciones:
+4. **Evidencia central de IA/ML** (`core_ml = 1`): IA/ML aparece en el título o en la sección `Methods:` de un resumen estructurado. Se registra como indicador informativo; no es requisito obligatorio de inclusión.
+5. **Publicación incluida** (`include = 1`) si se cumple alguna de estas condiciones:
    - existe al menos un método de evidencia fuerte;
    - el texto contiene terminología general de IA/ML: `machine learning`, `deep learning`, `artificial intelligence`, `supervised/unsupervised/semi-supervised learning`, `foundation models` o `anomaly detection`;
    - `INCLUDE_STATISTICAL = True` y se detecta algún método (por defecto está desactivado).

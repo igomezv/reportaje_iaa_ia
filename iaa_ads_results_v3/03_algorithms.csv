@@ -1,12 +1,13 @@
 ,count,percentage
-Neural networks (unspecified),16,45.714285714285715
-Unspecified,3,8.571428571428571
-Clustering (unspecified),3,8.571428571428571
-Gradient boosting,3,8.571428571428571
-Autoencoders,3,8.571428571428571
-Decision trees,2,5.714285714285714
-Gaussian processes,1,2.857142857142857
-Random forest,1,2.857142857142857
-PCA,1,2.857142857142857
-Self-organizing maps,1,2.857142857142857
-Generative models,1,2.857142857142857
+Neural networks (unspecified),46,42.99065420560748
+Unspecified,19,17.75700934579439
+Clustering (unspecified),10,9.345794392523365
+Random forest,7,6.5420560747663545
+Autoencoders,5,4.672897196261682
+Self-organizing maps,5,4.672897196261682
+Gradient boosting,4,3.7383177570093453
+Gaussian processes,3,2.803738317757009
+PCA,3,2.803738317757009
+Decision trees,2,1.8691588785046727
+Generative models,2,1.8691588785046727
+Support vector machines,1,0.9345794392523363

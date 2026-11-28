@@ -190,8 +190,8 @@ def main():
             if 'Neural networks (unspecified)' in methods: methods.remove('Neural networks (unspecified)')
         strong = set(methods) - {'Gaussian processes', 'PCA'}
         core = core_ml_evidence(title, abstract)
-        eligible = bool(core and (strong or re.search(GENERAL,text,re.I) or (INCLUDE_STATISTICAL and methods)))
-        rows.append(dict(bibcode=d['bibcode'], year=int(d['year']), title=title, abstract=abstract, keywords=keywords, authors=join(d.get('author')), affiliations=join(d.get('aff')), primary_area=primary, areas='; '.join(areas or ['Unclassified']), methods='; '.join(methods or ['Unspecified']), ads_url='https://ui.adsabs.harvard.edu/abs/'+d['bibcode']+'/abstract', core_ml=int(core), include=int(eligible), screening_reason='Core ML evidence in title or Methods section' if eligible else 'ML not core to title or Methods section'))
+        eligible = bool(strong or re.search(GENERAL,text,re.I) or (INCLUDE_STATISTICAL and methods))
+        rows.append(dict(bibcode=d['bibcode'], year=int(d['year']), title=title, abstract=abstract, keywords=keywords, authors=join(d.get('author')), affiliations=join(d.get('aff')), primary_area=primary, areas='; '.join(areas or ['Unclassified']), methods='; '.join(methods or ['Unspecified']), ads_url='https://ui.adsabs.harvard.edu/abs/'+d['bibcode']+'/abstract', core_ml=int(core), include=int(eligible), screening_reason='ML terminology detected' if eligible else 'No explicit ML evidence or statistical methods only'))
     if not rows:
         print('No results. Check affiliation query and filters.'); return
     df = pd.DataFrame(rows)
@@ -224,8 +224,12 @@ def plot_results(df):
         total=int(data.sum())
         percentages=data/total*100 if total else data.astype(float)
         pd.DataFrame({'count':data,'percentage':percentages}).to_csv(OUT/f'{name}.csv')
+    bar_color = '#4e79a7'
+    pie_cmap = plt.get_cmap('tab10')
+    def pie_colors(n):
+        return [pie_cmap(i % pie_cmap.N) for i in range(n)]
     def draw_yearly(ax,show_title=True,labelsize=25):
-        bars=ax.bar(yearly.index.astype(str),yearly.values)
+        bars=ax.bar(yearly.index.astype(str),yearly.values,color=bar_color)
         ax.bar_label(bars,padding=2,fontsize=labelsize); ax.margins(y=.10)
         ax.set_ylabel('Publicaciones',fontsize=labelsize); ax.tick_params(labelsize=labelsize)
         if show_title: ax.set_title('IAA-CSIC: publicaciones candidatas de IA/ML por año')
@@ -233,7 +237,7 @@ def plot_results(df):
         total=int(data.sum())
         percentages=data/total*100 if total else data.astype(float)
         if total:
-            wedges,_=ax.pie(data.values,startangle=90,counterclock=False,wedgeprops={'edgecolor':'white','linewidth':1})
+            wedges,_=ax.pie(data.values,startangle=90,counterclock=False,colors=pie_colors(len(data)),wedgeprops={'edgecolor':'white','linewidth':1})
             labels=[f'{label_map.get(k,k)}: {v:.1f}%' for k,v in percentages.items()]
             ax.legend(wedges,labels,loc='center left',bbox_to_anchor=(.95,.4),frameon=False,fontsize=fontsize,borderaxespad=0.3/10,borderpad=0.3/5)
         else: ax.text(.5,.5,'Sin publicaciones incluidas',ha='center',transform=ax.transAxes)
