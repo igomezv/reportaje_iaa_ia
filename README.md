@@ -1,8 +1,15 @@
+# IA_IAA_reportaje
+
+Exploración bibliométrica del uso de inteligencia artificial y aprendizaje automático (IA/ML) en publicaciones de astrofísica de los últimos cinco años, a partir de la API de [NASA ADS / SciX](https://ui.adsabs.harvard.edu/). Los scripts consultan publicaciones candidatas, aplican un cribado automático, las clasifican por área temática y por métodos de IA/ML, y generan tablas y figuras.
+
 Las referencias del reportaje se encuentran en [REFERENCIAS.md](REFERENCIAS.md).
 
-Los scripts *.py contienen una exploración bibliométrica del uso de inteligencia artificial y aprendizaje automático (IA/ML) en el Instituto de Astrofísica de Andalucía (IAA-CSIC) y en general, en los últimos 5 años. Se ha usado la API de NASA ADS (hoy SciX). Los scripts descargan publicaciones candidatas, las clasifica por área temática y por métodos de IA/ML, y generan tablas y figuras.
+## Scripts
 
-La única diferencia entre los dos scripts es que el iaa*.py restringe la búsqueda a las adscripciones correspondientes a esta afiliación.
+- [`iaa_ads_ml.py`](iaa_ads_ml.py): análisis de publicaciones con afiliación del Instituto de Astrofísica de Andalucía (IAA-CSIC). Guarda los resultados en `iaa_ads_results_v3/`.
+- [`astro_ads_ml.py`](astro_ads_ml.py): análisis global de astrofísica, sin filtro de afiliación. Guarda los resultados en `astro_results_v3/`.
+
+Ambos scripts comparten los mismos criterios de búsqueda y cribado; la única diferencia es el filtro de afiliación del IAA.
 
 
 ## Requisitos y ejecución
@@ -21,19 +28,23 @@ Para regenerar las figuras a partir de un CSV ya revisado, sin volver a consulta
 python iaa_ads_ml.py --reviewed-csv iaa_ads_results_v3/publications.csv
 ```
 
-El análisis general de astrofísica se ejecuta con:
+El análisis global de astrofísica se ejecuta con:
 
 ```bash
 python astro_ads_ml.py
 ```
 
-y guarda sus resultados en `astro_results_v3/`. Usa los mismos criterios de búsqueda y cribado, salvo el filtro de afiliación.
+Para regenerar sus figuras desde un CSV revisado:
+
+```bash
+python astro_ads_ml.py --reviewed-csv astro_results_v3/publications.csv
+```
 
 ## Criterios de búsqueda
 
 La consulta combina los siguientes filtros:
 
-- **Afiliación**: cualquiera de estas variantes del nombre del centro:
+- **Afiliación** (solo en [`iaa_ads_ml.py`](iaa_ads_ml.py)): cualquiera de estas variantes del nombre del centro:
   - `Instituto de Astrofísica de Andalucía`
   - `Instituto de Astrofisica de Andalucia`
   - `Institute of Astrophysics of Andalusia`
@@ -60,7 +71,7 @@ convolutional neural network, principal component analysis, decision tree,
 multilayer perceptron, PySR, symbolicregression
 ```
 
-Los resultados se paginan de 200 en 200, se ordenan por `bibcode` y se deduplican por `bibcode`. Las consultas exactas enviadas a ADS se guardan en `iaa_ads_results_v3/query.txt`.
+Los resultados se paginan de 200 en 200, se ordenan por `bibcode` y se deduplican por `bibcode`. Las consultas exactas enviadas a ADS se guardan en `iaa_ads_results_v3/query.txt` o `astro_results_v3/query.txt`, según el script ejecutado.
 
 ## Criterios de selección (cribado)
 
@@ -144,16 +155,16 @@ Las publicaciones sin métodos detectados se muestran como **Sin especificar**.
 
 ## Salidas
 
-Todo se guarda en `iaa_ads_results_v3/`:
+[`iaa_ads_ml.py`](iaa_ads_ml.py) guarda sus resultados en `iaa_ads_results_v3/`; [`astro_ads_ml.py`](astro_ads_ml.py), en `astro_results_v3/`. Ambos generan:
 
-- `query.txt`: consultas enviadas a ADS.
-- `publications.csv`: publicaciones con metadatos, áreas, métodos, `core_ml`, `include`, `screening_reason` y URL de ADS.
-- `01_publications.csv`, `01_publications.png`, `01_publications.pdf`: publicaciones candidatas por año.
-- `02_areas.csv`, `02_areas.png`, `02_areas.pdf`: distribución por área principal.
-- `03_algorithms.csv`, `03_algorithms.png`, `03_algorithms.pdf`: distribución por métodos.
-- `04_combined.png`, `04_combined.pdf`: figura combinada con los tres paneles.
+- `query.txt`: consultas exactas enviadas a ADS.
+- `publications.csv`: publicaciones con metadatos, áreas, métodos, `core_ml`, `include`, `screening_reason` y URL en ADS.
+- `01_publications.csv/.png/.pdf`: publicaciones incluidas por año.
+- `02_areas.csv/.png/.pdf`: distribución por área principal.
+- `03_algorithms.csv/.png/.pdf`: distribución por métodos.
+- `04_combined.png/.pdf`: figura combinada con los tres paneles.
 
-El análisis general usa la misma estructura en `astro_results_v3/` y además genera `top5_citations.csv` con el ranking de las cinco publicaciones incluidas más citadas.
+Además, [`astro_ads_ml.py`](astro_ads_ml.py) genera `top5_citations.csv` con el ranking de las cinco publicaciones incluidas más citadas.
 
 Los porcentajes de las figuras se calculan sobre las publicaciones incluidas (`include = 1`). En los métodos, cada publicación puede contribuir a varias categorías, por lo que el total de asignaciones puede superar el número de publicaciones.
 
@@ -166,3 +177,5 @@ Los porcentajes de las figuras se calculan sobre las publicaciones incluidas (`i
 - Los conteos de métodos reflejan menciones por publicación, no el número de veces que aparece cada término.
 
 ## Referencias
+
+Las referencias del reportaje se encuentran en [REFERENCIAS.md](REFERENCIAS.md).
