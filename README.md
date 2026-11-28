@@ -1,8 +1,9 @@
-# IA_IAA_reportaje
-
-Exploración bibliométrica del uso de inteligencia artificial y aprendizaje automático (IA/ML) en el Instituto de Astrofísica de Andalucía (IAA-CSIC), usando la API de NASA ADS. El script descarga publicaciones candidatas, las clasifica por área temática y por métodos de IA/ML, y genera tablas y figuras.
-
 Las referencias del reportaje se encuentran en [REFERENCIAS.md](REFERENCIAS.md).
+
+Los scripts *.py contienen una exploración bibliométrica del uso de inteligencia artificial y aprendizaje automático (IA/ML) en el Instituto de Astrofísica de Andalucía (IAA-CSIC) y en general, en los últimos 5 años. Se ha usado la API de NASA ADS (hoy SciX). Los scripts descargan publicaciones candidatas, las clasifica por área temática y por métodos de IA/ML, y generan tablas y figuras.
+
+La única diferencia entre los dos scripts es que el iaa*.py restringe la búsqueda a las adscripciones correspondientes a esta afiliación.
+
 
 ## Requisitos y ejecución
 
