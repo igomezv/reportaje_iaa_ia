@@ -2,17 +2,7 @@
 
 Exploración bibliométrica del uso de inteligencia artificial y aprendizaje automático (IA/ML) en el Instituto de Astrofísica de Andalucía (IAA-CSIC), usando la API de NASA ADS. El script descarga publicaciones candidatas, las clasifica por área temática y por métodos de IA/ML, y genera tablas y figuras.
 
-## Índice
-
-- [Requisitos y ejecución](#requisitos-y-ejecución)
-- [Criterios de búsqueda](#criterios-de-búsqueda)
-- [Criterios de selección (cribado)](#criterios-de-selección-cribado)
-- [Asignación del área principal](#asignación-del-área-principal)
-- [Categorías de áreas temáticas](#categorías-de-áreas-temáticas)
-- [Categorías de métodos de IA/ML](#categorías-de-métodos-de-iaml)
-- [Salidas](#salidas)
-- [Limitaciones](#limitaciones)
-- [Referencias](#referencias)
+Las referencias del reportaje se encuentran en [REFERENCIAS.md](REFERENCIAS.md).
 
 ## Requisitos y ejecución
 
@@ -175,5 +165,3 @@ Los porcentajes de las figuras se calculan sobre las publicaciones incluidas (`i
 - Los conteos de métodos reflejan menciones por publicación, no el número de veces que aparece cada término.
 
 ## Referencias
-
-Las referencias del reportaje se encuentran en [REFERENCIAS.md](REFERENCIAS.md).
