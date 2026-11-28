@@ -39,7 +39,7 @@ Los 76 parámetros de la red neuronal de Lahav et al. (1995) se calculan a parti
 
 - [NASA Astrophysics Data System (ADS)](https://ui.adsabs.harvard.edu/)
 
-Bibliometría (figuras 1 y 2): consultas en ADS y elaboración propia (2022–2026). Los resultados no constituyen necesariamente un censo exhaustivo de las publicaciones.
+Bibliometría (figuras 1 y 2): consultas en ADS y elaboración propia (2022–2026). Los criterios de búsqueda, cribado y generación de figuras están descritos en el [README del repositorio](README.md). Los resultados no constituyen necesariamente un censo exhaustivo de las publicaciones.
 
 ## La IA en el IAA
 
