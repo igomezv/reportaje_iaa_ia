@@ -48,5 +48,4 @@ Bibliometría (figuras 1 y 2): consultas en ADS y elaboración propia (2022–20
 ## Recursos institucionales
 
 - [AIHUB-CSIC](https://aihub.csic.es/)
-- Grupo de discusión IA-IAA: [ai-iaa@iaa.es](mailto:ai-iaa@iaa.es)
 - [CientIA.CSIC](https://www.cib.csic.es/es/news/investigacion/jesus-cerquides-nuevo-vocal-asesor-de-la-presidencia-del-csic-en-materia-de). Centro de Investigaciones Biológicas Margarita Salas (CSIC). 
