@@ -160,11 +160,13 @@ Las publicaciones sin métodos detectados se muestran como **Sin especificar**.
 - `01_publications.csv/.png/.pdf`: publicaciones incluidas por año.
 - `02_areas.csv/.png/.pdf`: distribución por área principal.
 - `03_algorithms.csv/.png/.pdf`: distribución por métodos.
-- `04_combined.png/.pdf`: figura combinada con los tres paneles.
+- `04_combined.png/.pdf`: figura combinada con los tres paneles. Las versiones guardadas en el repositorio se llaman `ia_combined.png/.pdf` para el análisis global e `iaa_ia_combined.png/.pdf` para el IAA-CSIC.
 
 Además, [`astro_ads_ml.py`](astro_ads_ml.py) genera `top5_citations.csv` con el ranking de las cinco publicaciones incluidas más citadas.
 
-Los porcentajes de las figuras se calculan sobre las publicaciones incluidas (`include = 1`). En los métodos, cada publicación puede contribuir a varias categorías, por lo que el total de asignaciones puede superar el número de publicaciones.
+La figura anual cuenta las publicaciones incluidas tras el cribado (`include = 1`).
+
+Los porcentajes por área se calculan sobre el total de publicaciones incluidas. Los porcentajes por método se calculan sobre el total de asignaciones de método de esas publicaciones, incluida la categoría **Sin especificar**. Cada publicación puede contribuir una vez a cada categoría de método, por lo que el total de asignaciones puede superar el número de publicaciones.
 
 ## Limitaciones
 

@@ -232,7 +232,7 @@ def plot_results(df):
         bars=ax.bar(yearly.index.astype(str),yearly.values,color=bar_color)
         ax.bar_label(bars,padding=2,fontsize=labelsize); ax.margins(y=.10)
         ax.set_ylabel('Publicaciones',fontsize=labelsize); ax.tick_params(labelsize=labelsize)
-        if show_title: ax.set_title('IAA-CSIC: publicaciones candidatas de IA/ML por año')
+        if show_title: ax.set_title('IAA-CSIC: publicaciones de IA/ML por año')
     def draw_pie(ax,data,title,denominator,label_map,show_title=True,fontsize=21):
         total=int(data.sum())
         percentages=data/total*100 if total else data.astype(float)
