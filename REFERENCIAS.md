@@ -43,7 +43,7 @@ Bibliometría (figuras 1 y 2): consultas en ADS y elaboración propia (2022–20
 
 ## La IA en el IAA
 
-- del Pino, A. (2026). *The machine that learned astronomy* Presentación en [IAA Severo Ochoa Meeting: The Universe Across All Scales](https://www.granadacongresos.com/severoochoa2026), 3 de noviembre de 2026.
+- del Pino, A. (2026). *The machine that learned astronomy* Presentación en [IAA Severo Ochoa Meeting: The Universe Across All Scales](https://www.granadacongresos.com/severoochoa2026), 3 de noviembre de 2026. [Programa y resúmenes del congreso](https://drive.google.com/file/d/1QuwyqhMxky4J4kSTiZ37oOS-unRiESPS/view).
 
 ## Recursos institucionales
 
