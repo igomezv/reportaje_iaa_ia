@@ -43,7 +43,17 @@ Bibliometría (figuras 1 y 2): consultas en ADS y elaboración propia (2022–20
 
 ## La IA en el IAA
 
+Los trabajos mencionados en esta sección fueron presentados o referenciados durante la charla de Andrés del Pino en el congreso Severo Ochoa del IAA:
+
 - del Pino, A. (2026). *The machine that learned astronomy* Presentación en [IAA Severo Ochoa Meeting: The Universe Across All Scales](https://www.granadacongresos.com/severoochoa2026), 3 de noviembre de 2026. [Programa y resúmenes del congreso](https://drive.google.com/file/d/1QuwyqhMxky4J4kSTiZ37oOS-unRiESPS/view).
+
+  Las publicaciones y materiales relacionados son:
+
+  - del Pino, A., et al. (2024). J-PLUS: Bayesian object classification with a strum of BANNJOS. *Astronomy & Astrophysics*, 691, A221. [DOI](https://doi.org/10.1051/0004-6361/202450503)
+  - Gómez-Vargas, I., Dumusque, X., Zhao, Y., Al Moulla, K., & Cretignier, M. (2026). Modeling Doppler shifts in radial-velocity data with deep learning toward Earth-mass exoplanet detection. *Astronomy & Astrophysics*, 712, A31. [DOI](https://doi.org/10.1051/0004-6361/202659375)
+  - Gómez-Vargas, I., Pascual Granado, J., & Serenelli, A. (2026). *Beyond Harvey-like models: studying the shared residual structure of the stellar background*. Póster presentado en el 10th TESS/17th Kepler Asteroseismic Science Consortium Workshop (TASC10/KASC17), Aarhus, Dinamarca. Zenodo. [DOI](https://doi.org/10.5281/zenodo.21281645)
+  - Martínez-Solaeche, G., et al. (2026). OJALÁ: Optimizing J-PAS astronomy for large-scale analysis. A transformer-based model for source classification and physical-parameter inference. *Astronomy & Astrophysics*. [DOI](https://doi.org/10.1051/0004-6361/202660187) — [arXiv](https://arxiv.org/abs/2604.00661)
+  - Rodón, J. R., Pascual-Granado, J., Lares-Martiz, M., Rodríguez Sánchez, M., & Roche, C. (2026). Machine learning for understanding pulsating stars I: the non-linear phenomenon in δ Scuti stars. *arXiv:2602.01344*. [arXiv](https://arxiv.org/abs/2602.01344)
 
 ## Recursos institucionales
 
