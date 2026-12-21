@@ -58,4 +58,4 @@ Los trabajos mencionados en esta sección fueron presentados o referenciados dur
 ## Recursos institucionales
 
 - [AIHUB-CSIC](https://aihub.csic.es/)
-- [CientIA.CSIC](https://www.cib.csic.es/es/news/investigacion/jesus-cerquides-nuevo-vocal-asesor-de-la-presidencia-del-csic-en-materia-de). Centro de Investigaciones Biológicas Margarita Salas (CSIC). 
+- [CientIA.CSIC](https://www.cientia.csic.es/). Centro de Investigaciones Biológicas Margarita Salas (CSIC). 
