@@ -57,5 +57,5 @@ Los trabajos mencionados en esta sección fueron presentados o referenciados dur
 
 ## Recursos institucionales
 
-- [AIHUB-CSIC](https://aihub.csic.es/)
-- [CientIA.CSIC](https://www.cientia.csic.es/). Centro de Investigaciones Biológicas Margarita Salas (CSIC). 
+- [AIHUB-CSIC](https://aihub.csic.es/).
+- [CientIA.CSIC](https://www.cientia.csic.es/). 
