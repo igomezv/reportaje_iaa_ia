@@ -1,6 +1,8 @@
 Las referencias del reportaje se encuentran en [REFERENCIAS.md](REFERENCIAS.md).
 
-Se incluye una exploración bibliométrica del uso de inteligencia artificial y aprendizaje automático (IA/ML) en publicaciones de astrofísica de los últimos cinco años, a partir de la API de [NASA ADS / SciX](https://ui.adsabs.harvard.edu/). Los scripts consultan publicaciones candidatas, aplican un cribado automático, las clasifican por área temática y por métodos de IA/ML, y generan tablas y figuras.
+A continuación, se describe la exploración bibliométrica:
+
+La exploración bibliométrica se basa en el uso de inteligencia artificial y aprendizaje automático (IA/ML) en publicaciones de astrofísica de los últimos cinco años, tanto en general como en el caso particular del Instituto de Astrofísica de Andalucía (IAA-CSIC). Las consultas se han realizado mediante la API de [NASA ADS / SciX](https://ui.adsabs.harvard.edu/). Los scripts consultan publicaciones candidatas, aplican un cribado automático, las clasifican por área temática y por métodos de IA/ML, y generan tablas y figuras.
 
 ## Scripts
 
@@ -14,7 +16,7 @@ Ambos scripts comparten los mismos criterios de búsqueda y cribado; la única d
 
 Dependencias: `requests`, `pandas` y `matplotlib`.
 
-El token de ADS se toma de la variable de entorno `ADS_API_TOKEN` o, si no existe, del archivo `token.txt`.
+El token de ADS se toma de la variable de entorno `ADS_API_TOKEN` o, si no existe, del archivo `token.txt`. El usuario debe proporcionar su propio TOKEN para que funcionen los scripts.
 
 ```bash
 python iaa_ads_ml.py
