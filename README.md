@@ -1,4 +1,4 @@
-Reportaje: [¿Qué puede hacer la inteligencia artificial por la astrofísica?**](https://www.iaa.csic.es/reportajes/que-puede-hacer-la-inteligencia-artificial-por-la-astrofisica/)
+Reportaje: [**¿Qué puede hacer la inteligencia artificial por la astrofísica?**](https://www.iaa.csic.es/reportajes/que-puede-hacer-la-inteligencia-artificial-por-la-astrofisica/)
 
 Las referencias históricas y de investigación están en [REFERENCIAS.md](REFERENCIAS.md).
 
