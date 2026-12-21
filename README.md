@@ -1,8 +1,8 @@
-Las referencias del reportaje se encuentran en [REFERENCIAS.md](REFERENCIAS.md).
+Las referencias históricas y de investigación del reportaje están en [REFERENCIAS.md](REFERENCIAS.md).
 
-A continuación, se describe la exploración bibliométrica:
+El resto del repositorio incluye la exploración bibliométrica de las estadísticas que muestra el reportaje.
 
-La exploración bibliométrica se basa en el uso de inteligencia artificial y aprendizaje automático (IA/ML) en publicaciones de astrofísica de los últimos cinco años, tanto en general como en el caso particular del Instituto de Astrofísica de Andalucía (IAA-CSIC). Las consultas se han realizado mediante la API de [NASA ADS / SciX](https://ui.adsabs.harvard.edu/). Los scripts consultan publicaciones candidatas, aplican un cribado automático, las clasifican por área temática y por métodos de IA/ML, y generan tablas y figuras.
+La exploración bibliométrica se ha basado en el uso de inteligencia artificial y aprendizaje automático (IA/ML) en publicaciones de astrofísica de los últimos cinco años, tanto en general como en el caso particular del Instituto de Astrofísica de Andalucía (IAA-CSIC). Las consultas se han realizado mediante la API de [NASA ADS / SciX](https://ui.adsabs.harvard.edu/). Los scripts consultan publicaciones candidatas, aplican un cribado automático, las clasifican por área temática y por métodos de IA/ML, y generan tablas y figuras.
 
 ## Scripts
 
