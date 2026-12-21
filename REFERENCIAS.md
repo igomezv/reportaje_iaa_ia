@@ -39,11 +39,11 @@ Los 76 parámetros de la red neuronal de Lahav et al. (1995) se calculan a parti
 
 - [NASA Astrophysics Data System (ADS)](https://ui.adsabs.harvard.edu/)
 
-Bibliometría (figuras 1 y 2): consultas en ADS y elaboración propia (2022–2026). Los criterios de búsqueda, cribado y generación de figuras están descritos en el [README del repositorio](README.md). Los resultados no constituyen necesariamente un censo exhaustivo de las publicaciones.
+Bibliometría (figuras 1 y 2): consultas en ADS y elaboración propia (2022–2026). Los criterios de búsqueda, cribado y generación de figuras están descritos en el [README del repositorio](README.md). Los resultados no constituyen un censo exhaustivo de las publicaciones.
 
 ## La IA en el IAA
 
-Los trabajos mencionados en esta sección fueron presentados o referenciados durante la charla de Andrés del Pino en el congreso Severo Ochoa del IAA:
+Los trabajos de investigación del IAA mencionados en esta sección fueron presentados o referenciados durante la charla de Andrés del Pino en el congreso Severo Ochoa del IAA:
 
 - del Pino, A. (2026). *The machine that learned astronomy* Presentación en [IAA Severo Ochoa Meeting: The Universe Across All Scales](https://www.granadacongresos.com/severoochoa2026), 3 de noviembre de 2026. [Programa y resúmenes del congreso](https://drive.google.com/file/d/1QuwyqhMxky4J4kSTiZ37oOS-unRiESPS/view).
 
@@ -55,7 +55,7 @@ Los trabajos mencionados en esta sección fueron presentados o referenciados dur
   - Martínez-Solaeche, G., et al. (2026). OJALÁ: Optimizing J-PAS astronomy for large-scale analysis. A transformer-based model for source classification and physical-parameter inference. *Astronomy & Astrophysics*. [DOI](https://doi.org/10.1051/0004-6361/202660187) — [arXiv](https://arxiv.org/abs/2604.00661)
   - Rodón, J. R., Pascual-Granado, J., Lares-Martiz, M., Rodríguez Sánchez, M., & Roche, C. (2026). Machine learning for understanding pulsating stars I: the non-linear phenomenon in δ Scuti stars. *arXiv:2602.01344*. [arXiv](https://arxiv.org/abs/2602.01344)
 
-## Recursos institucionales
+Las iniciativas institucionales del CSIC mencionadas en esta sección son:
 
 - [AIHUB-CSIC](https://aihub.csic.es/).
 - [CientIA.CSIC](https://www.cientia.csic.es/). 
