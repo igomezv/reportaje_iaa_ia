@@ -1,4 +1,6 @@
-Las referencias históricas y de investigación del reportaje están en [REFERENCIAS.md](REFERENCIAS.md).
+Reportaje: [¿Qué puede hacer la inteligencia artificial por la astrofísica?**](https://www.iaa.csic.es/reportajes/que-puede-hacer-la-inteligencia-artificial-por-la-astrofisica/)
+
+Las referencias históricas y de investigación están en [REFERENCIAS.md](REFERENCIAS.md).
 
 El resto del repositorio incluye la exploración bibliométrica de las estadísticas que muestra el reportaje.
 
